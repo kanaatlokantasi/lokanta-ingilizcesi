@@ -87,11 +87,12 @@ tr.detail td{white-space:normal;background:color-mix(in srgb,var(--accent) 4%,va
   </div>
   <div class="stats" id="stats"></div>
   <div id="alerts"></div>
-  <div class="tabs"><button id="tabP" class="on" type="button">Kişiler</button><button id="tabE" type="button">En çok hata yapılanlar</button><button id="tabW" type="button">Haftalık özet</button></div>
+  <div class="tabs"><button id="tabP" class="on" type="button">Kişiler</button><button id="tabE" type="button">En çok hata yapılanlar</button><button id="tabW" type="button">Haftalık özet</button><button id="tabG" type="button">Oyun</button></div>
   <div id="viewP"><div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <p class="sub" style="margin-top:10px">Süre yalnızca uygulama ekranda açıkken ve kullanılırken sayılır. Bir satıra tıklayınca bölüm bazında süre, dinlenen kelimeler, testler ve hatalar açılır.</p></div>
   <div id="viewE" hidden></div>
   <div id="viewW" hidden></div>
+  <div id="viewG" hidden></div>
 </div>
 <p id="cfgErr" class="err" hidden>Firebase ayarı (config.js) henüz girilmemiş.</p>
 </div>
@@ -322,8 +323,41 @@ var wa=el('a','sm alt','WhatsApp\'ta paylaş');wa.href='https://wa.me/?text='+en
 v.appendChild(a)
 }).catch(function(){v.innerHTML='<p class="err">Veri okunamadı.</p>'})
 }
-function setView(x){view=x;$('viewP').hidden=x!=='P';$('viewE').hidden=x!=='E';$('viewW').hidden=x!=='W';$('tabP').className=x==='P'?'on':'';$('tabE').className=x==='E'?'on':'';$('tabW').className=x==='W'?'on':'';if(x==='E')renderErrors();if(x==='W')renderWeekly()}
-$('tabP').addEventListener('click',function(){setView('P')});$('tabE').addEventListener('click',function(){setView('E')});$('tabW').addEventListener('click',function(){setView('W')});
+function renderGame(){
+var v=$('viewG');v.innerHTML='<p class="sub">Hazırlanıyor…</p>';
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function T(x){try{var t=x&&x.toDate?x.toDate():new Date(x);return t.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return '-'}}
+function M(x){return x&&x.toMillis?x.toMillis():(x&&x.seconds?x.seconds*1000:0)}
+var MD={q10:'Düello',t60:'Zamana karşı',m6:'Eşleştirme'};
+Promise.all([db.collection('players').get(),db.collection('glogs').get()]).then(function(r){
+var pl={};r[0].docs.forEach(function(d){pl[d.id]=d.data()});
+var lg=r[1].docs.map(function(d){return d.data()});
+lg.sort(function(a,b){return M(b.at)-M(a.at)});
+var by={};lg.forEach(function(g){(by[g.did]=by[g.did]||[]).push(g)});
+var now=new Date(),tk=dkey(now);
+var mo=new Date(now);mo.setDate(mo.getDate()-((mo.getDay()+6)%7));var wkKey=dkey(mo);
+var ids={};rows.forEach(function(x){ids[x.id]=x.data});Object.keys(pl).forEach(function(k){if(!ids[k])ids[k]={name:pl[k].name}});
+var list=Object.keys(ids).filter(function(k){return pl[k]||by[k]||ids[k].gameAccess}).map(function(k){
+var p=pl[k]||{},s=ids[k]||{},g=by[k]||[],gd=p.gdays||{},ws=0;
+for(var i=0;i<7;i++){var dd=new Date();dd.setDate(dd.getDate()-i);ws+=gd[dkey(dd)]||0}
+var w=0,l=0,dr=0;g.forEach(function(x){if(x.r==='W')w++;else if(x.r==='L')l++;else if(x.r==='D')dr++});
+return{id:k,name:s.name||p.name||'-',train:s.totalSeconds||0,t:gd[tk]||0,w7:ws,tot:p.gsec||0,n:g.length,W:w,L:l,D:dr,st:p.streak||0,pts:(p.wk&&p.wk.w===wkKey)?(Math.round((p.wk.p||0)*10)/10):0,acc:s.gameAccess||''}});
+list.sort(function(a,b){return b.tot-a.tot});
+var h='<p class="sub">Oyun süresi, eğitim süresinin yanında. Bir öğrencinin adına dokunun: oyun kaydı (kime karşı, sonuç, süre) açılır.</p><div class="tablewrap"><table><thead><tr><th>Ad</th><th>Eğitim</th><th>Oyun bugün</th><th>Oyun hafta</th><th>Oyun toplam</th><th>Oyun</th><th>G/M/B</th><th>Seri</th><th>Hafta puan</th><th>Erişim</th></tr></thead><tbody>';
+if(!list.length)h+='<tr><td colspan="10">Henüz oyun kaydı yok.</td></tr>';
+list.forEach(function(x){h+='<tr><td><a href="#" data-g="'+E(x.id)+'">'+E(x.name)+'</a></td><td>'+fmt(x.train)+'</td><td>'+fmt(x.t)+'</td><td>'+fmt(x.w7)+'</td><td>'+fmt(x.tot)+'</td><td>'+x.n+'</td><td>'+x.W+'/'+x.L+'/'+x.D+'</td><td>'+x.st+'</td><td>'+x.pts+'</td><td>'+(x.acc==='allow'?'İzinli':x.acc==='deny'?'Kilitli':'Otomatik')+'<br><button type="button" data-a="allow" data-i="'+E(x.id)+'">İzin ver</button> <button type="button" data-a="deny" data-i="'+E(x.id)+'">Kilitle</button> <button type="button" data-a="auto" data-i="'+E(x.id)+'">Otomatik</button></td></tr>'});
+h+='</tbody></table></div><div id="gDet"></div>';
+v.innerHTML=h;
+v.onclick=function(e){var t=e.target;
+if(t.getAttribute&&t.getAttribute('data-a')){var a=t.getAttribute('data-a'),id=t.getAttribute('data-i');var val=a==='auto'?firebase.firestore.FieldValue.delete():a;db.collection('students').doc(id).set({gameAccess:val},{merge:true}).then(function(){renderGame()}).catch(function(){alert('Kaydedilemedi')});return}
+var gid=t.getAttribute&&t.getAttribute('data-g');if(gid){e.preventDefault();var g=by[gid]||[];var q='<h3>'+E(ids[gid].name)+' — oyun kayıtları</h3><div class="tablewrap"><table><thead><tr><th>Tarih</th><th>Oyun</th><th>Rakip</th><th>Sonuç</th><th>Skor</th><th>Süre</th><th>Yanlışlar</th></tr></thead><tbody>';
+if(!g.length)q+='<tr><td colspan="7">Kayıt yok.</td></tr>';
+g.slice(0,200).forEach(function(x){var op=x.kind==='bot'?(/^Bilgisayar/.test(x.on||'')?x.on:'Bilgisayar: '+(x.on||'')):(x.on||'-');q+='<tr><td>'+T(x.at)+'</td><td>'+E(MD[x.ty]||x.ty)+(x.rm?' (rövanş)':'')+'</td><td>'+E(op)+'</td><td>'+(x.r==='W'?'Kazandı':x.r==='L'?'Kaybetti':'Berabere')+'</td><td>'+(x.c==null?'':x.c)+(x.oc!=null?' - '+x.oc:'')+'</td><td>'+fmt(x.sec||Math.round((x.ms||0)/1000))+'</td><td>'+E((x.w||[]).join(', '))+'</td></tr>'});
+q+='</tbody></table></div>';$('gDet').innerHTML=q;$('gDet').scrollIntoView()}};
+}).catch(function(e){v.innerHTML='<p class="err">Oyun kayıtları okunamadı (Firestore kuralları yayınlandı mı?)</p>'})
+}
+function setView(x){view=x;$('viewP').hidden=x!=='P';$('viewE').hidden=x!=='E';$('viewW').hidden=x!=='W';$('viewG').hidden=x!=='G';$('tabP').className=x==='P'?'on':'';$('tabE').className=x==='E'?'on':'';$('tabW').className=x==='W'?'on':'';$('tabG').className=x==='G'?'on':'';if(x==='E')renderErrors();if(x==='W')renderWeekly();if(x==='G')renderGame()}
+$('tabP').addEventListener('click',function(){setView('P')});$('tabE').addEventListener('click',function(){setView('E')});$('tabW').addEventListener('click',function(){setView('W')});$('tabG').addEventListener('click',function(){setView('G')});
 function listen(){
 if(unsub)unsub();
 unsub=db.collection('students').onSnapshot(function(s){
