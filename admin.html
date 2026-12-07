@@ -83,7 +83,7 @@ tr.detail td{white-space:normal;background:color-mix(in srgb,var(--accent) 4%,va
 <div id="app" hidden>
   <div class="top">
     <div><h1>Lokanta İngilizcesi</h1><p class="sub" id="updated">Yükleniyor…</p></div>
-    <div class="btns"><a class="back" href="./">← Eğitim sayfası</a><button class="alt sm" id="fidSet" type="button" hidden>Face ID'yi etkinleştir</button><button class="alt sm" id="csvBtn" type="button">CSV indir</button><button class="sm" id="bookBtn" type="button">📖 E-kitap (PDF)</button><button class="sm" id="sesBtn" type="button">🎙️ Ses üretici</button><button class="sm" id="sarkiBtn" type="button">🎵 Şarkı üretici</button><button class="alt sm" id="outBtn" type="button">Çıkış</button></div>
+    <div class="btns"><a class="back" href="./">← Eğitim sayfası</a><button class="alt sm" id="fidSet" type="button" hidden>Face ID'yi etkinleştir</button><button class="alt sm" id="csvBtn" type="button">CSV indir</button><button class="sm" id="bookBtn" type="button">📖 E-kitap (PDF)</button><button class="sm" id="sesBtn" type="button">🎙️ Ses üretici</button><button class="sm" id="pushBtn" type="button">🔔 Bildirim</button><button class="sm" id="sarkiBtn" type="button">🎵 Şarkı üretici</button><button class="alt sm" id="outBtn" type="button">Çıkış</button></div>
   </div>
   <div class="stats" id="stats"></div>
   <div id="alerts"></div>
@@ -403,6 +403,19 @@ stepOptions()}
 $('bookBtn').addEventListener('click',bookDlg);
 $('sarkiBtn').addEventListener('click',function(){if(window.KSARKI)return KSARKI.open();var sc=document.createElement('script');sc.src='sarkiuret.js?t='+Date.now();sc.onload=function(){KSARKI.open()};sc.onerror=function(){alert('sarkiuret.js yüklenemedi')};document.head.appendChild(sc)});
 $('sesBtn').addEventListener('click',function(){if(window.KSES)return KSES.open();var sc=document.createElement('script');sc.src='sesuret.js?t='+Date.now();sc.onload=function(){KSES.open()};sc.onerror=function(){alert('sesuret.js yüklenemedi')};document.head.appendChild(sc)});
+$('pushBtn').addEventListener('click',function(){
+var b=$('pushBtn'),old=b.textContent;b.disabled=true;b.textContent='Bekleyin…';
+function fail(m){b.disabled=false;b.textContent=old;alert('Bildirim açılamadı: '+m)}
+if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return fail('Bu tarayıcı bildirimi desteklemiyor. Uygulamayı ana ekrandaki ikondan açın.');
+Notification.requestPermission().then(function(p){
+if(p!=='granted')throw new Error('Bildirim izni verilmedi');
+return new Promise(function(ok,no){var s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js';s.onload=ok;s.onerror=function(){no(new Error('Bildirim kütüphanesi yüklenemedi'))};document.head.appendChild(s)})
+}).then(function(){return navigator.serviceWorker.register('sw.js')}).then(function(){return navigator.serviceWorker.ready}).then(function(reg){
+return firebase.messaging().getToken({vapidKey:cfg.vapidKey,serviceWorkerRegistration:reg})
+}).then(function(t){if(!t)throw new Error('token alınamadı');
+return db.collection('students').doc('yonetici-bildirim').set({name:'Bahadır Kargılı (yönetici)',status:'active',fcm:t,level:1,totalSeconds:0,dev:'Yönetici telefonu',lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+}).then(function(){b.disabled=false;b.textContent='🔔 Bildirim açık ✓';alert('Tamam: onay bekleyen cihaz olunca bu telefona bildirim gelecek.')}).catch(function(e){fail(String((e&&(e.code||e.message))||e))})
+});
 $('csvBtn').addEventListener('click',function(){
 var today=dkey(new Date());
 var lines=[['Ad Soyad','Durum','Cihaz','Toplam süre (dk)','Bugün (dk)','Giriş','Son görülme','Test sayısı','Son puan','En iyi %','Dinlenen farklı kelime','Toplam dinleme']];
