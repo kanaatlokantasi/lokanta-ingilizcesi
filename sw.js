@@ -1,4 +1,4 @@
-const CACHE='lokanta-en-v44';const ASSET='lokanta-en-assets';
+const CACHE='lokanta-en-v45';const ASSET='lokanta-en-assets';
 try{self.window=self;importScripts('config.js')}catch(_){}
 const CORE=['./','index.html','oyun.js','config.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
