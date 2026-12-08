@@ -15,3 +15,7 @@ jobs:
       - run: node gonder-onay.js
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      - run: node gonder-onaylandi.js
+        if: always()
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
