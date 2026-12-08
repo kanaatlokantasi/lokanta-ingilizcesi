@@ -66,6 +66,19 @@ function plan(today, students) {
       url: './?dg=' + encodeURIComponent(titleTR(b.name)) + (ageTxt ? '&yas=' + ageTxt : ''),
     });
   });
+  // Yönetici telefonuna: yarın doğum günü olan öğrenci için şarkı hatırlatması
+  const adm = students.filter(s => s.id === 'yonetici-bildirim').map(s => s.token);
+  if (adm.length) {
+    const dt = new Date(Date.UTC(today.y, +today.m - 1, +today.d + 1));
+    const tm = { y: dt.getUTCFullYear(), m: String(dt.getUTCMonth() + 1).padStart(2, '0'), d: String(dt.getUTCDate()).padStart(2, '0') };
+    const seenT = new Set();
+    students.filter(s => s.id !== 'yonetici-bildirim' && isBirthday(s.bd, tm)).forEach(b => {
+      const nm = norm(b.name);
+      if (seenT.has(nm)) return;
+      seenT.add(nm);
+      out.push({ tokens: adm, title: '🎼 Yarın doğum günü: ' + titleTR(b.name), body: firstName(b.name) + ' için şarkı hazır mı? Kontrol edin.', tag: 'admin-dogum-' + nm, url: './admin.html' });
+    });
+  }
   return out.filter(m => m.tokens.length);
 }
 
