@@ -55,4 +55,30 @@ function mk(cols,vert){
 (function(){var app=document.getElementById('app');app.removeChild(app.children[0]);app.removeChild(app.children[0]);
  mk(4,true);
  var im2=document.images;for(var i=0;i<im2.length;i++)im2[i].loading='eager';})();
+
+(function(){var app=document.getElementById('app');
+ while(app.children.length>2)app.removeChild(app.lastChild);
+ function mkP(cols){
+  var sec=document.createElement('div');sec.className='sec';sec.textContent='Cep kitabı (A6, 105 x 148 mm, gerçek boyut), '+cols+' kolon';
+  var row=document.createElement('div');row.className='row';app.appendChild(sec);app.appendChild(row);
+  var first=true,pg,box;
+  var nf=cols==4?6.2:7,pf=cols==4?5.4:5.8;
+  function np(){pg=document.createElement('div');pg.className='pg';
+   pg.style.cssText='flex:0 0 105mm;width:105mm;height:148mm;aspect-ratio:auto;background:#fbf8f3;padding:6mm 6mm 5mm 6mm;display:flex;flex-direction:column;box-sizing:border-box';
+   pg.innerHTML='<div class=s style="font-size:5.5pt;letter-spacing:.1em;color:'+C+'">'+T.toUpperCase()+(first?'':' (DEVAM)')+'</div>'+(first?'<div style="font-size:13pt;margin:1mm 0 2mm">'+T+'</div>':'<div style="height:3mm"></div>');
+   box=document.createElement('div');
+   box.style.cssText='flex:1;min-height:0;overflow:hidden;border-top:.5px solid #d9cfc2;display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));column-gap:2mm;align-content:start;padding-top:1.5mm';
+   pg.appendChild(box);
+   var ft=document.createElement('div');ft.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;padding-top:1.5mm;flex:none';
+   var q=qrcode(0,'M');q.addData('https://kanaatlokantasi.github.io/lokanta-ingilizcesi/');q.make();
+   ft.innerHTML='<div class=s style="font-size:5pt;line-height:1.3;color:#6b5a4c">Kanaat Lokantası<br>Pratik Lokanta İngilizcesi · Seviye 1<br>Dinleyerek öğrenmek için QR kodu okutun</div><div style="width:11mm;height:11mm;flex:none;background:#fff;padding:.5mm">'+q.createSvgTag({cellSize:2,margin:0,scalable:true})+'</div>';
+   pg.appendChild(ft);row.appendChild(pg);first=false}
+  function cell(d){var c=document.createElement('div');c.style.cssText='padding-bottom:2mm;break-inside:avoid';
+   c.innerHTML=im(d,'width:100%;aspect-ratio:10/7;height:auto;border-radius:1mm')+'<div style="font-size:'+nf+'pt;line-height:1.2;margin-top:.8mm">'+d[0]+'</div><div class=s style="font-size:'+pf+'pt;line-height:1.2;color:'+C+'">'+d[1]+'</div>';return c}
+  np();
+  D.forEach(function(d){var c=cell(d);box.appendChild(c);if(box.scrollHeight>box.clientHeight+1&&box.children.length>1){box.removeChild(c);np();box.appendChild(c)}});
+ }
+ mkP(4);mkP(3);
+ var ims=document.images;for(var i=0;i<ims.length;i++)ims[i].loading='eager';
+})();
 </script></body></html>
