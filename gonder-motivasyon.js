@@ -8,6 +8,7 @@ const MOD = (process.env.MOD || 'auto').trim();
 const DRY = MOD === 'deneme';
 
 // Mesaj 2 için hemen gönderilecek öğrenciler (boşluksuz, küçük harf, Türkçe karaktersiz eşleşir)
+const HARIC = ['mustafatayan'];
 const HEMEN = ['hakanyontan', 'mustafaipekci', 'yusufemirtefir', 'onuryilmaz', 'alperenyucel'];
 
 // Seviye başına kelime/cümle sayısı ve bölüm başlıkları (uygulamadaki verilerden)
@@ -28,6 +29,7 @@ function norm(s) {
   return t.split('').filter((c) => { const k = c.charCodeAt(0); return k >= 97 && k <= 122; }).join('');
 }
 function ilkAd(name) {
+  if (norm(name) === 'yusufemirtefir') return 'Yusuf';
   const w = String(name || '').trim().split(' ')[0] || '';
   if (!w) return '';
   return w.charAt(0).toLocaleUpperCase('tr') + w.slice(1).toLocaleLowerCase('tr');
@@ -73,6 +75,7 @@ async function gonder(token, id, mid, ad) {
   for (const d of snap.docs) {
     const id = d.id;
     if (id === 'yonetici-bildirim') continue;
+    if (HARIC.indexOf(norm(d.get('name'))) > -1) continue; // personel, ogrenci degil
     const token = d.get('fcm');
     const name = d.get('name') || '';
     const ad = ilkAd(name);
