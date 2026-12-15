@@ -45,10 +45,11 @@ function mk(cols,vert){
   if(vert){c.style.cssText='padding:0 0 6px;break-inside:avoid';c.innerHTML=im(d,'width:100%;height:58px;border-radius:3px')+'<div style="font-size:9.5px;line-height:1.2;margin-top:3px">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div>'}
   else{c.style.cssText='display:flex;gap:5px;align-items:center;padding:4px 0;border-bottom:.5px solid #d9cfc2';c.innerHTML=im(d,'width:32px;height:32px;border-radius:3px;flex:none')+'<div style="min-width:0"><div style="font-size:9.5px;line-height:1.15">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div></div>'}
   return c}
+ var app=document.getElementById('app');app.insertBefore(row,app.firstChild);app.insertBefore(sec,row);
  newPage();
  D.forEach(function(d){var c=cell(d);box.appendChild(c);
   if(box.scrollHeight>box.clientHeight+1&&box.children.length>1){box.removeChild(c);newPage();box.appendChild(c)}});
- var app=document.getElementById('app');app.insertBefore(row,app.firstChild);app.insertBefore(sec,row);
+
  return row}
 (function(){var app=document.getElementById('app');app.removeChild(app.children[0]);app.removeChild(app.children[0]);
  mk(4,true);mk(3,false);
