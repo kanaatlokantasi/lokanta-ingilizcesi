@@ -13,6 +13,7 @@ h1{font:500 16px system-ui,sans-serif;margin:18px 12px 4px}
 <h1>E-kitap deneme sayfaları: Et yemekleri</h1>
 <p class="note">Kelimeler, okunuşlar ve fotoğraflar uygulamadaki gerçek verilerdir. Sağa kaydırarak sayfaları görün.</p>
 <div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 var D=[['Kuzu kaburga dolma','stafd lem ribz vit rays','p-kuzu-kaburga-dolma'],['Kuzu kapama','lem vit çard','p-kuzu-kapama'],['Kuzu keşkek','lem vit krekt viit','p-kuzu-keskek'],['Kuzu kızartma','rouıstıd lem vit poteytoz','p-kuzu-kizartma-2'],['Kuzu fırın','avın beykt lem vit poteytoz','p-kuzu-firin-2'],['Kuzu haşlama','boyld lem vit vejitıbılz','p-kuzu-haslama'],['Kuzu ciğer sarma','rays rept vit lems şört','p-kuzu-ciger-sarma'],['Kuzu büryan','slo kukt lem vit rays','p-kuzu-buryan'],['Tas kebabı','bif styu vit meşt pıteyto','p-tas-kebabi'],['Soğanlı kebap','biif vit onyıns','p-soganli-kebap'],['Yoğurtlu kebap','kebab vit tomato sos end yogırt','p-yogurtlu-kebap'],['Talaş kebabı','beykt lem in peystri','p-talas-kebabi'],['Çiftlik kebabı','lem vit egpilent end gıriin biinz','p-ciftlik-kebabi'],['Çömlek kebabı','biif vit poteytoz kerıts end taym','p-comlek-kebabi'],['Patlıcan kebabı','biif vit egpilent','p-patlican-kebabi'],['Kâğıt kebabı','miit beykt in parçmınt peypır','p-k-git-kebabi']];
 var C='#0f766e',T='Et yemekleri',SUB='Kuzu, kebap, fırın ve tavuk yemekleri';
@@ -40,7 +41,7 @@ function mk(cols,vert){
  function newPage(){pg=document.createElement('div');pg.className='pg';pg.style.cssText='background:#fbf8f3;padding:'+'calc(min(86vw,420px)*.07) calc(min(86vw,420px)*.07) calc(min(86vw,420px)*.09) calc(min(86vw,420px)*.07)'+';display:flex;flex-direction:column';
   pg.innerHTML='<div class=s style="font-size:9px;letter-spacing:.1em;color:'+C+'">'+T.toUpperCase()+(first?'':' (DEVAM)')+'</div>'+(first?'<div style="font-size:19px;margin:2px 0 6px">'+T+'</div>':'<div style="height:8px"></div>');
   box=document.createElement('div');box.style.cssText='flex:1;min-height:0;overflow:hidden;border-top:.5px solid #d9cfc2;display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));column-gap:'+(vert?6:8)+'px;align-content:start;padding-top:4px';
-  pg.appendChild(box);row.appendChild(pg);first=false}
+  pg.appendChild(box);var ft=document.createElement('div');ft.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;padding-top:5px;flex:none';var q=qrcode(0,'M');q.addData('https://kanaatlokantasi.github.io/lokanta-ingilizcesi/');q.make();ft.innerHTML='<div class=s style="font-size:8px;line-height:1.3;color:#6b5a4c">Kanaat Lokantası<br>Pratik Lokanta İngilizcesi · Seviye 1<br>Dinleyerek öğrenmek için QR kodu okutun</div><div style="width:46px;height:46px;flex:none;background:#fff;padding:2px">'+q.createSvgTag({cellSize:2,margin:0,scalable:true})+'</div>';pg.appendChild(ft);row.appendChild(pg);first=false}
  function cell(d){var c=document.createElement('div');
   if(vert){c.style.cssText='padding:0 0 6px;break-inside:avoid';c.innerHTML=im(d,'width:100%;height:58px;border-radius:3px')+'<div style="font-size:9.5px;line-height:1.2;margin-top:3px">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div>'}
   else{c.style.cssText='display:flex;gap:5px;align-items:center;padding:4px 0;border-bottom:.5px solid #d9cfc2';c.innerHTML=im(d,'width:32px;height:32px;border-radius:3px;flex:none')+'<div style="min-width:0"><div style="font-size:9.5px;line-height:1.15">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div></div>'}
@@ -52,6 +53,6 @@ function mk(cols,vert){
 
  return row}
 (function(){var app=document.getElementById('app');app.removeChild(app.children[0]);app.removeChild(app.children[0]);
- mk(4,true);mk(3,false);
+ mk(4,true);
  var im2=document.images;for(var i=0;i<im2.length;i++)im2[i].loading='eager';})();
 </script></body></html>
