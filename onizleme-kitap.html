@@ -32,4 +32,25 @@ return '<div class=pg style="background:#fbf8f3;padding:8%"><div style="display:
 function pageA2(){var r=D.map(function(d){return '<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:.5px solid #d9cfc2;break-inside:avoid">'+im(d,'width:38px;height:38px;border-radius:3px;flex:none')+'<div style="min-width:0"><div style="font-size:11.5px;line-height:1.2">'+d[0]+'</div><div class=s style="font-size:9.5px;line-height:1.25;color:'+C+'">'+d[1]+'</div></div></div>'}).join('');return '<div class=pg style="background:#fbf8f3;padding:7%"><div class=s style="font-size:10px;letter-spacing:.1em;color:'+C+'">'+T.toUpperCase()+'</div><div style="font-size:20px;margin:3px 0 8px">'+T+'</div><div style="columns:2;column-gap:14px;border-top:.5px solid #d9cfc2">'+r+'</div></div>'}
 var N={A:'A · Sade tipografi, 2 kolon, 16 yemek',B:'B · Renk blokları',C:'C · Editoryal dergi'},P={A:pageA2,B:pageB,C:pageC};
 document.getElementById('app').innerHTML=['A','B','C'].map(function(a){return '<div class=sec>'+N[a]+'</div><div class=row>'+cover(a)+divider(a)+P[a]()+'</div>'}).join('');
+
+function mk(cols,vert){
+ var sec=document.createElement('div');sec.className='sec';sec.textContent='A · Sade tipografi, '+cols+' kolon';
+ var row=document.createElement('div');row.className='row';
+ var first=true,pg,box;
+ function newPage(){pg=document.createElement('div');pg.className='pg';pg.style.cssText='background:#fbf8f3;padding:7% 7% 9% 7%;display:flex;flex-direction:column';
+  pg.innerHTML='<div class=s style="font-size:9px;letter-spacing:.1em;color:'+C+'">'+T.toUpperCase()+(first?'':' (DEVAM)')+'</div>'+(first?'<div style="font-size:19px;margin:2px 0 6px">'+T+'</div>':'<div style="height:8px"></div>');
+  box=document.createElement('div');box.style.cssText='flex:1;min-height:0;overflow:hidden;border-top:.5px solid #d9cfc2;display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));column-gap:'+(vert?6:8)+'px;align-content:start;padding-top:4px';
+  pg.appendChild(box);row.appendChild(pg);first=false}
+ function cell(d){var c=document.createElement('div');
+  if(vert){c.style.cssText='padding:0 0 6px;break-inside:avoid';c.innerHTML=im(d,'width:100%;height:58px;border-radius:3px')+'<div style="font-size:9.5px;line-height:1.2;margin-top:3px">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div>'}
+  else{c.style.cssText='display:flex;gap:5px;align-items:center;padding:4px 0;border-bottom:.5px solid #d9cfc2';c.innerHTML=im(d,'width:32px;height:32px;border-radius:3px;flex:none')+'<div style="min-width:0"><div style="font-size:9.5px;line-height:1.15">'+d[0]+'</div><div class=s style="font-size:8px;line-height:1.2;color:'+C+'">'+d[1]+'</div></div>'}
+  return c}
+ newPage();
+ D.forEach(function(d){var c=cell(d);box.appendChild(c);
+  if(box.scrollHeight>box.clientHeight+1&&box.children.length>1){box.removeChild(c);newPage();box.appendChild(c)}});
+ var app=document.getElementById('app');app.insertBefore(row,app.firstChild);app.insertBefore(sec,row);
+ return row}
+(function(){var app=document.getElementById('app');app.removeChild(app.children[0]);app.removeChild(app.children[0]);
+ mk(4,true);mk(3,false);
+ var im2=document.images;for(var i=0;i<im2.length;i++)im2[i].loading='eager';})();
 </script></body></html>
