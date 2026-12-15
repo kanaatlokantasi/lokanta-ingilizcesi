@@ -208,7 +208,7 @@ var tw=topWords(d,6);if(tw.length){var h4=el('h4',null,'En çok tekrar ettiği k
 g.appendChild(c2);
 var rs=resCache[r.id],c3=el('div');c3.appendChild(el('h4',null,'Testler'));var u5=el('ul');
 if(!rs)u5.appendChild(el('li','muted','Yükleniyor…'));else if(!rs.length)u5.appendChild(el('li','muted','Test çözülmemiş'));
-else{rs.slice(0,8).forEach(function(x){var li=el('li',null,when(x.at)+' · '+x.score+'/'+x.total+' · '+(x.mode==='audio'?'Dinle-seç':'Yazı-okunuş'));if(x.wrong&&x.wrong.length)li.appendChild(el('div','wrongs','Yanlışlar: '+x.wrong.map(function(w){return w.p+' → '+w.c}).join('; ')));u5.appendChild(li)})}
+else{rs.slice(0,8).forEach(function(x){var li=el('li',null,when(x.at)+' · '+x.score+'/'+x.total+' · '+({audio:'Dinle-seç',l2dinle:'S2 Dinle-anlam',l2diyalog:'S2 Diyalog'}[x.mode]||'Yazı-okunuş'));if(x.wrong&&x.wrong.length)li.appendChild(el('div','wrongs','Yanlışlar: '+x.wrong.map(function(w){return w.p+' → '+w.c}).join('; ')));u5.appendChild(li)})}
 c3.appendChild(u5);
 if(rs&&rs.length){var cnt={};rs.forEach(function(x){(x.wrong||[]).forEach(function(w){cnt[w.p]=(cnt[w.p]||0)+1})});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,6);
 if(top.length){var h5=el('h4',null,'En çok hata yaptığı kelimeler');h5.style.marginTop='12px';c3.appendChild(h5);var u6=el('ul');top.forEach(function(k){u6.appendChild(el('li',null,k+' — '+cnt[k]+' kez'))});c3.appendChild(u6)}}
