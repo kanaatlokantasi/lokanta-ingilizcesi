@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>E-kitap deneme sayfaları</title>
+<style>
+body{margin:0;background:#e9e5df;font-family:Georgia,'Times New Roman',serif;color:#2a1a10}
+h1{font:500 16px system-ui,sans-serif;margin:18px 12px 4px}
+.note{font:13px system-ui,sans-serif;margin:0 12px 14px;color:#6b5a4c}
+.sec{font:500 15px system-ui,sans-serif;margin:26px 12px 8px}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 12px 12px;scroll-snap-type:x mandatory}
+.pg{flex:0 0 min(86vw,420px);aspect-ratio:210/297;scroll-snap-align:start;position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff;box-sizing:border-box}
+.pg img{display:block;width:100%;object-fit:cover}
+.s{font-family:system-ui,sans-serif}
+</style></head><body>
+<h1>E-kitap deneme sayfaları: Et yemekleri</h1>
+<p class="note">Kelimeler, okunuşlar ve fotoğraflar uygulamadaki gerçek verilerdir. Sağa kaydırarak sayfaları görün.</p>
+<div id="app"></div>
+<script>
+var D=[['Kuzu kaburga dolma','stafd lem ribz vit rays','p-kuzu-kaburga-dolma'],['Kuzu kapama','lem vit çard','p-kuzu-kapama'],['Kuzu keşkek','lem vit krekt viit','p-kuzu-keskek'],['Kuzu kızartma','rouıstıd lem vit poteytoz','p-kuzu-kizartma-2'],['Kuzu fırın','avın beykt lem vit poteytoz','p-kuzu-firin-2'],['Kuzu haşlama','boyld lem vit vejitıbılz','p-kuzu-haslama'],['Kuzu ciğer sarma','rays rept vit lems şört','p-kuzu-ciger-sarma'],['Kuzu büryan','slo kukt lem vit rays','p-kuzu-buryan']];
+var C='#0f766e',T='Et yemekleri',SUB='Kuzu, kebap, fırın ve tavuk yemekleri';
+function im(d,st){return '<img loading="lazy" src="img/'+d[2]+'.webp" alt="'+d[0]+'" style="'+st+'">'}
+function cover(a){var bg={A:'#fbf8f3',B:C,C:'#1f1a16'}[a];var fg=a=='A'?'#2a1a10':'#fbf8f3';
+var inner=a=='B'?'<div style="position:absolute;left:8%;right:8%;bottom:8%;background:#fbf8f3;padding:9%"><div class=s style="font-size:11px;letter-spacing:.14em;color:'+C+'">KANAAT LOKANTASI</div><div style="font-size:26px;line-height:1.1;margin-top:8px;font-weight:bold">Pratik Lokanta İngilizcesi</div><div class=s style="font-size:12px;margin-top:8px;color:#6b5a4c">Seviye 1</div></div>'
+:'<div style="position:absolute;inset:0;padding:12%;display:flex;flex-direction:column;justify-content:space-between"><div class=s style="font-size:11px;letter-spacing:.14em;color:'+(a=='C'?'#e0a77a':C)+'">KANAAT LOKANTASI</div><div><div style="font-size:'+(a=='C'?34:30)+'px;line-height:1.05">'+(a=='C'?'Pratik<br>Lokanta<br>İngilizcesi':'Pratik Lokanta İngilizcesi')+'</div><div class=s style="font-size:12px;margin-top:12px;color:'+(a=='C'?'#e0a77a':'#6b5a4c')+'">Seviye 1</div></div><div style="height:1px;width:30%;background:'+(a=='C'?'#e0a77a':C)+'"></div></div>';
+return '<div class=pg style="background:'+bg+';color:'+fg+'">'+inner+'</div>'}
+function divider(a){var bg={A:'#fbf8f3',B:C,C:'#1f1a16'}[a];var col={A:C,B:'#fff',C:'#e0a77a'}[a];var fg={A:'#2a1a10',B:'#fff',C:'#fbf8f3'}[a];
+return '<div class=pg style="background:'+bg+';color:'+fg+';padding:10%;display:flex;flex-direction:column;justify-content:'+(a=='C'?'flex-end':'center')+';align-items:'+(a=='C'?'flex-start':'center')+';text-align:'+(a=='C'?'left':'center')+'"><div style="font-size:'+(a=='C'?72:52)+'px;line-height:1;color:'+col+'">13</div><div style="font-size:24px;margin-top:8px">'+T+'</div><div class=s style="font-size:12px;margin-top:8px;opacity:.8">'+SUB+'</div></div>'}
+function pageA(){var r=D.map(function(d){return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:.5px solid #d9cfc2">'+im(d,'width:46px;height:46px;border-radius:4px;flex:none')+'<div style="flex:1;font-size:14px">'+d[0]+'</div><div class=s style="font-size:12px;color:'+C+'">'+d[1]+'</div></div>'}).join('');
+return '<div class=pg style="background:#fbf8f3;padding:8%"><div class=s style="font-size:10px;letter-spacing:.1em;color:'+C+'">'+T.toUpperCase()+'</div><div style="font-size:22px;margin:4px 0 10px">'+T+'</div><div style="border-top:.5px solid #d9cfc2">'+r+'</div></div>'}
+function pageB(){var r=D.map(function(d){return '<div style="background:#eaf4f2;border-radius:6px;overflow:hidden">'+im(d,'height:92px')+'<div style="padding:6px 8px"><div style="font-size:12px;font-weight:bold">'+d[0]+'</div><div class=s style="font-size:10.5px;color:'+C+'">'+d[1]+'</div></div></div>'}).join('');
+return '<div class=pg><div style="background:'+C+';color:#fff;padding:7%"><div style="font-size:22px;font-weight:bold">'+T+'</div><div class=s style="font-size:11px;opacity:.85">8 yemek</div></div><div style="padding:5% 7%;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+r+'</div></div>'}
+function pageC(){var r=D.map(function(d){return '<div style="break-inside:avoid;margin-bottom:10px">'+im(d,'height:70px;border-radius:2px')+'<div style="font-size:12.5px;font-weight:bold;margin-top:4px">'+d[0]+'</div><div class=s style="font-size:10.5px;font-style:italic;color:'+C+'">'+d[1]+'</div></div>'}).join('');
+return '<div class=pg style="background:#fbf8f3;padding:8%"><div style="display:flex;align-items:flex-end;gap:10px;border-bottom:1.5px solid #2a1a10;padding-bottom:6px;margin-bottom:10px"><span style="font-size:38px;line-height:1;color:'+C+'">13</span><span style="font-size:18px">'+T+'</span></div><div style="columns:2;column-gap:12px">'+r+'</div></div>'}
+var N={A:'A · Sade tipografi',B:'B · Renk blokları',C:'C · Editoryal dergi'},P={A:pageA,B:pageB,C:pageC};
+document.getElementById('app').innerHTML=['A','B','C'].map(function(a){return '<div class=sec>'+N[a]+'</div><div class=row>'+cover(a)+divider(a)+P[a]()+'</div>'}).join('');
+</script></body></html>
