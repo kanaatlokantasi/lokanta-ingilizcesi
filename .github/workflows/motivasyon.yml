@@ -1,0 +1,27 @@
+name: Motivasyon bildirimleri
+on:
+  schedule:
+    - cron: '5 9-17 * * *'   # UTC 09-17 = İstanbul 12-20 (her saat)
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'auto = normal kurallar, hemen = Mesaj 2 (5 öğrenci), deneme = göndermeden listele'
+        default: 'deneme'
+        type: choice
+        options:
+          - deneme
+          - hemen
+          - auto
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save firebase-admin@12
+      - run: node gonder-motivasyon.js
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MOD: ${{ github.event.inputs.mod || 'auto' }}
