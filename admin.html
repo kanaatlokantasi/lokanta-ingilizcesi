@@ -168,6 +168,8 @@ var ok=el('button','ok sm','Onayla');ok.type='button';ok.addEventListener('click
 if(dup.length){var sw=el('button','sm','Onayla ve eski cihazı engelle');sw.type='button';sw.addEventListener('click',function(){var b=db.batch();b.update(db.collection('students').doc(r.id),{status:'active'});dup.forEach(function(o){b.update(db.collection('students').doc(o.id),{status:'blocked'})});b.commit()});a.appendChild(sw)}
 var no=el('button','danger sm','Reddet');no.type='button';no.addEventListener('click',function(){setStatus(r.id,'blocked')});a.appendChild(no);
 box.appendChild(a);al.appendChild(box)});
+var blkL=list.filter(function(r){return r.status==='blocked'});
+if(blkL.length){var bb=el('div','alert');bb.style.borderColor='var(--line)';bb.appendChild(el('div','nm','Engelli / reddedilenler ('+blkL.length+')'));blkL.forEach(function(r){var row=el('div','acts');row.style.alignItems='center';var sp=el('span','meta',r.name+' · '+(r.d.dev||'?'));sp.style.flex='1';row.appendChild(sp);var bk=el('button','ok sm','Geri al ve onayla');bk.type='button';bk.addEventListener('click',function(){setStatus(r.id,'active')});row.appendChild(bk);bb.appendChild(row)});al.appendChild(bb)}
 list.filter(function(r){return r.status==='active'&&r.level!==2&&r.d.l2req}).forEach(function(r){
 var box=el('div','alert');box.style.borderColor='#7c3aed';
 box.appendChild(el('div','nm','Seviye 2 isteği: '+r.name));
