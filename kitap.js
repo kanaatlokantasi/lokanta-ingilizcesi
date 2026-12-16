@@ -1,9 +1,9 @@
-/* Pratik Lokanta İngilizcesi — Cep kitabı (A6, 105 x 148 mm) PDF üretici. Yönetici sayfasından çağrılır.
+/* Pratik Lokanta İngilizcesi — Cep kitabı (A6, 105 x 148 mm, arkalı önlü) PDF üretici. Yönetici sayfasından çağrılır.
    Veriyi index.html'den okur. Yalnızca uygulamadaki Türkçe ad, Türkçe okunuş, fotoğraf ve emoji kullanılır;
    İngilizce yazım basılmaz, metin uydurulmaz. Sayfalar ölçülerek bölünür, hiçbir yazı kesilmez. */
 (function(){
-var W=397,H=559,PX=2.5,PAD=23;
-var CATS=[['sebze','Sebzeler','🥕'],['et','Etler','🥩'],['ev','Ev yemekleri','🍲'],['sohbet','Kısa Sohbetler','💬'],['kelime','Kelimeler','🔤']];
+var W=397,H=559,PX=2.5,PAD=23,GUT=11,LEVEL='Seviye 1';
+var CATS=[['sebze','Sebzeler','🥕'],['et','Etler','🥩'],['ev','Ev yemekleri','🍲'],['sohbet','Kısa Sohbetler','💬'],['kelime','Kelimeler','🔤'],['seviye2','Seviye 2','🗣️']];
 var SITE_URL='https://kanaatlokantasi.github.io/lokanta-ingilizcesi/';
 var INK='#2a1a10',MUTE='#6b5a4c',LINE='#d9cfc2',BG='#fbf8f3',ACC='#a4470f';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -16,7 +16,7 @@ var CSS='.bk-page{width:'+W+'px;height:'+H+'px;position:relative;overflow:hidden
 '.bk-page *{box-sizing:border-box;margin:0;padding:0}.bk-s{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}'+
 '.bk-box{flex:1;min-height:0;overflow:hidden;display:block}'+
 '.bk-foot{flex:none;height:44px;display:flex;justify-content:space-between;align-items:flex-end;padding-top:5px;border-top:.5px solid '+LINE+'}'+
-'.bk-foot .tx{font-size:6.6px;line-height:1.35;color:'+MUTE+'}.bk-foot .tx b{font-weight:600;color:'+INK+'}'+
+'.bk-foot.v{flex-direction:row-reverse}.bk-foot.v .tx{text-align:right}.bk-foot .tx{font-size:6.6px;line-height:1.35;color:'+MUTE+'}.bk-foot .tx b{font-weight:600;color:'+INK+'}'+
 '.bk-qr{width:41px;height:41px;flex:none;background:#fff;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}'+
 '.bk-head{margin:0 0 6px}.bk-head.next{margin-top:12px}'+
 '.bk-head .no{font-size:7px;letter-spacing:.16em;color:'+MUTE+'}'+
@@ -27,8 +27,8 @@ var CSS='.bk-page{width:'+W+'px;height:'+H+'px;position:relative;overflow:hidden
 '.bk-cell .tr{margin-top:3px;line-height:1.2}.bk-cell .pr{line-height:1.22;margin-top:1px}'+
 '.bk-li{display:flex;gap:9px;align-items:center;padding:5.5px 0;border-bottom:.5px solid '+LINE+'}'+
 '.bk-li .em{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px}'+
-'.bk-li .tx{flex:1;min-width:0}.bk-li .tr{font-size:'+px(8)+'px;line-height:1.22}.bk-li .pr{font-size:'+px(6.8)+'px;line-height:1.25;margin-top:1.5px}'+
-'.bk-toc{display:flex;align-items:baseline;gap:6px;font-size:'+px(6.9)+'px;padding:.7px 0}.bk-toc .d{flex:1;border-bottom:1px dotted '+LINE+';transform:translateY(-2px)}.bk-toc.c{margin-top:4px;font-size:'+px(8)+'px;font-weight:bold}.bk-toc.s{padding-left:10px;color:#4a3b30}.bk-toc .pg{font-family:system-ui,sans-serif;font-size:'+px(6.8)+'px;color:'+MUTE+'}'+
+'.bk-li .lb{font-size:6.4px;font-weight:600;letter-spacing:.04em;margin-bottom:1px}.bk-li .tx{flex:1;min-width:0}.bk-li .tr{font-size:'+px(8)+'px;line-height:1.22}.bk-li .pr{font-size:'+px(7)+'px;line-height:1.25;margin-top:1.5px}'+
+'.bk-tc{columns:2;column-gap:16px}.bk-toc{break-inside:avoid;display:flex;align-items:baseline;gap:6px;font-size:'+px(6.9)+'px;padding:.7px 0}.bk-toc .d{flex:1;border-bottom:1px dotted '+LINE+';transform:translateY(-2px)}.bk-toc.c{break-after:avoid;margin-top:4px;font-size:'+px(8)+'px;font-weight:bold}.bk-toc.s{padding-left:10px;color:#4a3b30}.bk-toc .pg{font-family:system-ui,sans-serif;font-size:'+px(6.8)+'px;color:'+MUTE+'}'+
 '.bk-line{height:25px;border-bottom:.5px solid '+LINE+'}';
 
 function parseData(txt){
@@ -38,19 +38,22 @@ function parseData(txt){
   var s0=txt.indexOf('var S=['),s1=txt.indexOf('\n];',s0);
   if(s0<0||s1<0)throw new Error('Kelime verisi bulunamadı');
   var S=(new Function('return '+txt.slice(s0+6,s1+2)))();
-  return{IMG:IMG,S:S}
+  var t0=txt.indexOf('var S2=['),t1=txt.indexOf('\n];',t0);
+  var S2=t0<0?[]:(new Function('return '+txt.slice(t0+7,t1+2)))();
+  return{IMG:IMG,S:S,S2:S2}
 }
 function imgKey(it,IMG){var k=it[5]||(it[4]==='noimg'?'':it[0]);return k&&IMG[k]?k:''}
 
 function cellHTML(it,IMG,color,cols){
-  var k=imgKey(it,IMG),nf=cols===3?px(7):px(6.2),pf=cols===3?px(5.8):px(5.4);
+  var k=imgKey(it,IMG),nf=cols===3?px(8):px(6.2),pf=cols===3?px(7):px(5.4);
   var ph=k?'<div class="ph" style="background-image:url('+IMG[k]+')"></div>':'<div class="ph" style="background:'+rgba(color,.12)+';font-size:'+(cols===3?30:24)+'px">'+esc(it[3]||'🍽️')+'</div>';
   return'<div class="bk-cell">'+ph+'<div class="tr" style="font-size:'+nf+'px">'+esc(it[0])+'</div><div class="pr bk-s" style="font-size:'+pf+'px;color:'+color+'">'+esc(it[2])+'</div></div>'
 }
 function listHTML(it,color){
-  return'<div class="bk-li"><div class="em" style="background:'+rgba(color,.13)+'">'+esc(it[3]||'💬')+'</div><div class="tx"><div class="tr">'+esc(it[0])+'</div><div class="pr bk-s" style="color:'+color+'">'+esc(it[2])+'</div></div></div>'
+  var m=/^(Siz|Müşteri): /.exec(it[0]),tx=m?it[0].slice(m[0].length):it[0];
+  return'<div class="bk-li"><div class="em" style="background:'+rgba(color,.13)+'">'+esc(it[3]||'💬')+'</div><div class="tx">'+(m?'<div class="lb bk-s" style="color:'+color+'">'+m[1]+'</div>':'')+'<div class="tr">'+esc(tx)+'</div><div class="pr bk-s" style="color:'+color+'">'+esc(it[2])+'</div></div></div>'
 }
-function footHTML(){return'<div class="bk-foot"><div class="tx bk-s"><b>Kanaat Lokantası</b><br>Pratik Lokanta İngilizcesi · Seviye 1<br>Sayfa <b class="pn"></b> · Dinlemek için QR kodu okutun</div><div class="bk-qr"></div></div>'}
+function footHTML(verso){return'<div class="bk-foot'+(verso?' v':'')+'"><div class="tx bk-s"><b>Kanaat Lokantası</b><br>Pratik Lokanta İngilizcesi · '+LEVEL+'<br>Sayfa <b class="pn"></b> · Dinlemek için QR kodu okutun</div><div class="bk-qr"></div></div>'}
 
 async function makeQR(){
   if(!window.qrcode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
@@ -63,7 +66,7 @@ async function makeQR(){
 
 async function generate(opts){
   opts=opts||{};
-  var prog=opts.onProgress||function(){},cats=opts.cats||CATS.map(function(c){return c[0]}),cols=opts.cols===3?3:4;
+  var prog=opts.onProgress||function(){},cats=opts.cats||CATS.map(function(c){return c[0]}),cols=opts.cols===4?4:3;
   function chk(){if(opts.signal&&opts.signal.aborted)throw new Error('İptal edildi')}
   prog(0,'Kitap verisi okunuyor…');
   var base=opts.base||'index.html';
@@ -74,16 +77,17 @@ async function generate(opts){
   if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   var qr=await makeQR();chk();
+  LEVEL=cats.indexOf('seviye2')>=0?(cats.length>1?'Seviye 1 ve 2':'Seviye 2'):'Seviye 1';
   var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   var box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;width:'+W+'px;height:'+H+'px;z-index:-9999;pointer-events:none';document.body.appendChild(box);
   var warn=[];
   try{
     /* 1) Bölümler */
-    var secs=[];cats.forEach(function(ck){data.S.forEach(function(s){if(s.cat===ck)secs.push(s)})});
+    var secs=[];cats.forEach(function(ck){data.S.concat(data.S2).forEach(function(s){if(s.cat===ck)secs.push(s)})});
     /* 2) Sayfa yerleşimi: öğeler tek tek eklenir, sığmayan bir sonraki sayfaya geçer */
     var pages=[],cur=null,body=null,first=null;
     function newPage(kind){
-      var p=document.createElement('div');p.className='bk-page';p.innerHTML='<div class="bk-box"></div>'+footHTML();
+      var p=document.createElement('div');p.className='bk-page';var recto=(pages.length+1)%2===1;p.style.paddingLeft=(recto?PAD+GUT:PAD)+'px';p.style.paddingRight=(recto?PAD:PAD+GUT)+'px';p.innerHTML='<div class="bk-box"></div>'+footHTML(!recto);
       p.querySelector('.bk-qr').style.backgroundImage='url('+qr+')';
       box.innerHTML='';box.appendChild(p);cur={el:p,kind:kind,sections:[]};body=p.querySelector('.bk-box');pages.push(cur);return cur
     }
@@ -104,15 +108,16 @@ async function generate(opts){
     }
     newPage('cover');newPage('toc');
     newPage('sec');
-    var tocEntries=[];
+    var tocEntries=[],l2started=false;
     secs.forEach(function(sec,si){
       chk();
+      if(sec.cat==='seviye2'&&!l2started){l2started=true;if(body.children.length)newPage('sec')}
       var head=document.createElement('div');head.className='bk-head'+(body.children.length?' next':'');
-      head.innerHTML='<div class="no bk-s">'+String(si+1).padStart(2,'0')+'</div><div class="nm" style="color:'+sec.color+'">'+esc(sec.title)+'</div>'+(sec.sub?'<div class="sb bk-s">'+esc(sec.sub)+'</div>':'')+'<div class="ru" style="background:'+sec.color+'"></div>';
+      head.innerHTML='<div class="no bk-s">'+(sec.cat==='seviye2'?'SEVİYE 2 · ':'')+String(si+1).padStart(2,'0')+'</div><div class="nm" style="color:'+sec.color+'">'+esc(sec.title)+'</div>'+(sec.sub?'<div class="sb bk-s">'+esc(sec.sub)+'</div>':'')+'<div class="ru" style="background:'+sec.color+'"></div>';
       var ent={title:sec.title,cat:sec.cat,page:null,head:head};tocEntries.push(ent);
       place(head,null);
       var cl={text:sec.title+' · devam',color:sec.color};
-      if(sec.cat==='sohbet'){
+      if(sec.cat==='sohbet'||sec.cat==='seviye2'){
         sec.items.forEach(function(it){var d=document.createElement('div');d.innerHTML=listHTML(it,sec.color);place(d.firstChild,null,cl)})
       }else{
         for(var i=0;i<sec.items.length;i+=cols){
@@ -125,7 +130,7 @@ async function generate(opts){
     });
     /* 3) Kapak ve içindekiler */
     var coverEl=pages[0].el;
-    coverEl.innerHTML='<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:20px 8px 14px"><div class="bk-s" style="font-size:9.5px;letter-spacing:.2em;color:'+ACC+'">KANAAT LOKANTASI</div><div><div style="font-size:35px;line-height:1.05">Pratik<br>Lokanta<br>İngilizcesi</div><div class="bk-s" style="font-size:11px;margin-top:14px;color:'+MUTE+'">Seviye 1 · Cep kitabı</div></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="height:1.5px;width:44px;background:'+ACC+'"></div><div class="bk-qr" style="width:46px;height:46px;background-image:url('+qr+')"></div></div></div>';
+    coverEl.innerHTML='<div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:20px 8px 14px"><div class="bk-s" style="font-size:9.5px;letter-spacing:.2em;color:'+ACC+'">KANAAT LOKANTASI</div><div><div style="font-size:35px;line-height:1.05">Pratik<br>Lokanta<br>İngilizcesi</div><div class="bk-s" style="font-size:11px;margin-top:14px;color:'+MUTE+'">'+LEVEL+' · Cep kitabı</div></div><div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="height:1.5px;width:44px;background:'+ACC+'"></div><div class="bk-qr" style="width:46px;height:46px;background-image:url('+qr+')"></div></div></div>';
     /* Dolgu: toplam sayfa 4'ün katı olsun; sonuncu arka kapak */
     var contentCount=pages.length;
     var padN=0;while((contentCount+padN+1)%4!==0)padN++;
@@ -136,11 +141,11 @@ async function generate(opts){
     var total=pages.length;
     var toc=pages[1].el.querySelector('.bk-box');
     var tr='<div style="font-size:17px;margin-bottom:2px">İçindekiler</div><div class="bk-s" style="font-size:7.6px;color:'+MUTE+';line-height:1.4;margin-bottom:5px">Önce Türkçe adı, altında renkli yazıyla okunuşu yazılıdır. Okunuşu yazıldığı gibi okuyun. Sesli dinlemek için sayfa altındaki QR kodu okutun.</div>';
-    var lastCat='';tocEntries.forEach(function(e){
+    tr+='<div class="bk-tc">';var lastCat='';tocEntries.forEach(function(e){
       if(e.cat!==lastCat){var ci=CATS.filter(function(c){return c[0]===e.cat})[0];tr+='<div class="bk-toc c" data-fs="'+px(8)+'"><span>'+ci[2]+' '+esc(ci[1])+'</span></div>';lastCat=e.cat}
       tr+='<div class="bk-toc s" data-fs="'+px(6.9)+'"><span>'+esc(e.title)+'</span><span class="d"></span><span class="pg">'+e.page+'</span></div>'
     });
-    toc.innerHTML=tr;
+    tr+='</div>';toc.innerHTML=tr;
     box.innerHTML='';box.appendChild(pages[1].el);
     var tf=1;while(toc.scrollHeight>toc.clientHeight+1&&tf>0.6){tf-=0.04;toc.querySelectorAll('.bk-toc').forEach(function(r2){r2.style.fontSize=(parseFloat(r2.getAttribute('data-fs'))*tf)+'px';r2.style.padding=(0.7*tf)+'px 0'})}
     if(toc.scrollHeight>toc.clientHeight+1)warn.push('İçindekiler sığmadı');
