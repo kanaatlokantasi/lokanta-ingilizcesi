@@ -137,11 +137,12 @@ async function generate(opts){
     var toc=pages[1].el.querySelector('.bk-box');
     var tr='<div style="font-size:17px;margin-bottom:2px">İçindekiler</div><div class="bk-s" style="font-size:7.6px;color:'+MUTE+';line-height:1.4;margin-bottom:5px">Önce Türkçe adı, altında renkli yazıyla okunuşu yazılıdır. Okunuşu yazıldığı gibi okuyun. Sesli dinlemek için sayfa altındaki QR kodu okutun.</div>';
     var lastCat='';tocEntries.forEach(function(e){
-      if(e.cat!==lastCat){var ci=CATS.filter(function(c){return c[0]===e.cat})[0];tr+='<div class="bk-toc c"><span>'+ci[2]+' '+esc(ci[1])+'</span></div>';lastCat=e.cat}
-      tr+='<div class="bk-toc s"><span>'+esc(e.title)+'</span><span class="d"></span><span class="pg">'+e.page+'</span></div>'
+      if(e.cat!==lastCat){var ci=CATS.filter(function(c){return c[0]===e.cat})[0];tr+='<div class="bk-toc c" data-fs="'+px(8)+'"><span>'+ci[2]+' '+esc(ci[1])+'</span></div>';lastCat=e.cat}
+      tr+='<div class="bk-toc s" data-fs="'+px(6.9)+'"><span>'+esc(e.title)+'</span><span class="d"></span><span class="pg">'+e.page+'</span></div>'
     });
     toc.innerHTML=tr;
     box.innerHTML='';box.appendChild(pages[1].el);
+    var tf=1;while(toc.scrollHeight>toc.clientHeight+1&&tf>0.6){tf-=0.04;toc.querySelectorAll('.bk-toc').forEach(function(r2){r2.style.fontSize=(parseFloat(r2.getAttribute('data-fs'))*tf)+'px';r2.style.padding=(0.7*tf)+'px 0'})}
     if(toc.scrollHeight>toc.clientHeight+1)warn.push('İçindekiler sığmadı');
     /* sayfa numaraları */
     pages.forEach(function(p,i){var pn2=p.el.querySelector('.pn');if(pn2)pn2.textContent=i+1;if(p.kind==='cover'||p.kind==='back'){var f=p.el.querySelector('.bk-foot');if(f)f.remove()}});
