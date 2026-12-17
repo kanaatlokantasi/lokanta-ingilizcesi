@@ -39,6 +39,10 @@ function parseData(txt){
   var s0=txt.indexOf('var S=['),s1=txt.indexOf('\n];',s0);
   if(s0<0||s1<0)throw new Error('Kelime verisi bulunamadı');
   var S=(new Function('return '+txt.slice(s0+6,s1+2)))();
+  /* Uygulamayla aynı kural: sebze, et ve kelime kartlarında önce ham ürün fotoğrafı (PICS), yoksa yemek fotoğrafı (IMG) */
+  var p0=txt.indexOf('var PICS={'),p1=txt.indexOf('};',p0),PICS={};
+  if(p0>=0&&p1>p0)PICS=JSON.parse(txt.slice(p0+9,p1+1));
+  S.forEach(function(sec){if(sec.cat==='ev'||sec.cat==='sohbet')return;sec.items.forEach(function(it){if(PICS[it[0]])it[6]=PICS[it[0]]})});
   var t0=txt.indexOf('var S2=['),t1=txt.indexOf('\n];',t0);
   var S2=t0<0?[]:(new Function('return '+txt.slice(t0+7,t1+2)))();
   return{IMG:IMG,S:S,S2:S2}
@@ -47,7 +51,8 @@ function imgKey(it,IMG){var k=it[5]||(it[4]==='noimg'?'':it[0]);return k&&IMG[k]
 
 function cellHTML(it,IMG,color,cols){
   var k=imgKey(it,IMG),F=SIZE==='a4'?{4:[10,8.5,44],5:[9,7.5,38],6:[8,7,32]}[cols]:(cols===3?[8,7,30]:[6.2,5.4,24]),nf=px(F[0]),pf=px(F[1]);
-  var ph=k?'<div class="ph" style="background-image:url('+IMG[k]+')"></div>':'<div class="ph" style="background:'+rgba(color,.12)+';font-size:'+F[2]+'px">'+esc(it[3]||'🍽️')+'</div>';
+  var src=it[6]||(k?IMG[k]:'');
+  var ph=src?'<div class="ph" style="background-image:url('+src+')"></div>':'<div class="ph" style="background:'+rgba(color,.12)+';font-size:'+F[2]+'px">'+esc(it[3]||'🍽️')+'</div>';
   return'<div class="bk-cell">'+ph+'<div class="tr" style="font-size:'+nf+'px">'+esc(it[0])+'</div><div class="pr bk-s" style="font-size:'+pf+'px;color:'+color+'">'+esc(it[2])+'</div></div>'
 }
 function listHTML(it,color){
