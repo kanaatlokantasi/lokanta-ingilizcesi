@@ -1,0 +1,27 @@
+name: Haftalık yıldızlar
+on:
+  schedule:
+    - cron: '35 16 * * 0'   # UTC Pazar 16:35 = İstanbul Pazar 19:35
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'deneme = göndermeden listele, bana = yalnızca yönetici cihazına gönder, auto = herkese (yalnızca Pazar akşamı)'
+        default: 'deneme'
+        type: choice
+        options:
+          - deneme
+          - bana
+          - auto
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save firebase-admin@12
+      - run: node gonder-haftalik.js
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MOD: ${{ github.event.inputs.mod || 'auto' }}
