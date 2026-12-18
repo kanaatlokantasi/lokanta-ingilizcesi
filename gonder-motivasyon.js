@@ -114,6 +114,8 @@ async function gonder(token, id, mid, ad) {
       if (mid === 'm5') upd.m5At = ts;
       if (mid === 'm6') upd.m6 = Object.assign({}, lg.m6 || {}, { ['L' + (d.get('level') >= 2 ? 2 : 1)]: bugun });
       await logRef.set(upd, { merge: true });
+      // Yönetici sayfası motLog'u okuyamıyor (kurallar); aynı bilgiyi öğrenci kaydına da yaz.
+      await d.ref.set({ motSon: { [mid]: ts } }, { merge: true });
     } catch (e) {
       hata++;
       console.log('HATA', name, '|', e.code || e.message);
