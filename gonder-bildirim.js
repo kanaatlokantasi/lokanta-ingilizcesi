@@ -1,6 +1,6 @@
 // Günün 5 kelimesi: her 2 günde bir İstanbul saatiyle 14:00'te çalışır.
 const admin = require('firebase-admin');
-const words = require('./kelimeler.json');
+const words = require('./kelimeler-okunus.json');
 const sa = JSON.parse(process.env.FIREBASE_SA);
 admin.initializeApp({ credential: admin.credential.cert(sa) });
 const db = admin.firestore();
@@ -17,7 +17,7 @@ const MSG = [
   ['🔔 Servis zili çaldı!', 'Garson geliyor, tepside 5 kelime var 🍽️'],
   ['🔔 Ding ding! Mutfaktan sıcak sıcak', '5 yeni kelime çıktı, hemen servis!'],
   ['🔔 Masa 5: kelime siparişiniz hazır', 'Afiyet olsun, bu sefer yemek değil kelime 😉'],
-  ['🔔 Şef sesleniyor!', 'Bugünün 5 kelimesini ezberleyen bahşiş alır (belki) 😄'],
+  ['🔔 Şef sesleniyor!', 'Bugünün 5 kelimesi hazır. Öğrendikçe müşteriyle aranız daha da güzel olur 🙂'],
 ];
 const [title, joke] = MSG[n % MSG.length];
 const body = joke + '\n' + pick.map(w => '• ' + w[0] + ' = ' + w[1]).join('\n');
